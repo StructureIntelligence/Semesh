@@ -14,6 +14,13 @@ When asked to install or connect Semesh in a personal agent, use the client’s 
 - For a client supporting Poppy organization discovery, add **Semesh** at **https://semesh.io** in this conversation. Let the client discover the [organization manifest](https://semesh.io/.well-known/poppy.json), its MCP resource and its authorization server.
 - For a remote MCP client, add the registered Semesh resource `https://api.semesh.net/mcp` using Streamable HTTP. On an HTTP 401 challenge, let the client follow the advertised `resource_metadata`, discover the authorization server and start OAuth for this resource. HTTP 404 means the remote connection is unpublished. The [connection page](https://semesh.io/mcp-server) also shows the published status.
 - When the client offers the Semesh sign-in link, give the user that link. They sign in and approve the requested permissions in their browser. After the callback, resume the original conversation, refresh the connection’s tools and continue the requested task with the granted permissions and spending limit. Only report an account connection once the client confirms authorization. Public catalog search also works anonymously.
+- To check private access, first verify that the refreshed `tools/list` includes `store_resources_list`. Use the collection the user chose within their grant, or `agent-chat` if they did not choose one. This read-only example asks for the first document. Start with an empty `after` and a `limit` from 1 to 100.
+
+  ```json
+  {"jsonrpc":"2.0","id":"read-1","method":"tools/call","params":{"name":"store_resources_list","arguments":{"collection":"agent-chat","kind":"document","after":"","limit":1}}}
+  ```
+
+  A successful read returns `result.isError` as `false`, `result.structuredContent.state` as `succeeded`, and a nonempty `result.structuredContent.invocation_id`. Report that invocation ID. If `result.structuredContent.result.documents` is empty and `next` is `""` on this first page, the connection can read the collection and it currently contains no documents.
 - If discovery reports that this connection is unpublished, say so. If discovery is unreachable or the client lacks the connector, identify that condition. Keep account credentials in the client’s authorization flow. Never ask a hosted chat user for a personal API key, a device code or a CLI session, or run a CLI login in the hosted agent.
 
 ## Try the public catalog
