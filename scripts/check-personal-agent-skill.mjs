@@ -39,12 +39,17 @@ for (const term of [httpInvoke, "GET /v1/invocations/{id}/receipt", "GET /v1/inv
   "Never use an agent bearer or a separate CLI session to confirm",
   "use an observation tool only if this connection advertises it",
   "`Semesh-Delegation`", "native MCP connector use its own OAuth bearer", "`semesh.apps`",
-  "platform billing contract uses USD", "10,000,000,000 atoms per USD", "historical balances in their reported units",
+  "prices, quotes, holds, charges, refunds, earnings and settlement in Aev",
+  "currency `AEV` and exponent `8` (100,000,000 atoms per Aev)",
+  "payer’s platform wallet and the spending allowance granted to its connection",
+  "USD conversion applies only to top-ups and payouts",
+  "rate in the active `policy/usd-aev-100.v1`. Its default is 1 USD = 100 Aev",
   "only on the exact advertised Guide, Group, or Unit GET",
   "semesh call <unit-id> --action <action-id> --input '<json>' --idempotency-key <stable-key> --wait --json"]) {
   assert.ok(skill.includes(term), "Missing public skill contract: " + term);
 }
-assert.doesNotMatch(skill, /semesh quote\b|--from-quote|\/actions\/\{[^}]+\}\/(?:quote|invocations)\b|X-Semesh-Payer|\bAev\b|Deployment is a Platform Action/i);
+assert.doesNotMatch(skill, /semesh quote\b|--from-quote|\/actions\/\{[^}]+\}\/(?:quote|invocations)\b|X-Semesh-Payer|Deployment is a Platform Action/i);
+assert.doesNotMatch(skill, /platform billing contract uses USD|10,000,000,000 atoms per USD|\(USD,\s*10\)/i);
 for (const document of [skill, read("llms-install.md")]) {
   assert.doesNotMatch(document, /GET \/v1\/(?:service-units|services)\/search\b|authenticate before every canonical service unit action quote or invoke|every action quote\/invoke/i);
 }
