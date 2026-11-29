@@ -26,7 +26,7 @@ detail_quote_confirmation_truth='Field names are layer-specific: Unit Detail adv
 legacy_route_retirement='Retired legacy execution identities and resource-specific execution routes return only effect-zero `410 legacy_protocol_retired`; they never proxy, translate, execute, call a provider, or move money.'
 legacy_capability_canonical='The canonical HTTP invoke path is `POST /v1/capabilities/{id}/invoke`; `POST /v1/tools/{id}/call` is a compatibility alias only.'
 automatic_publication='Passing mechanical protocol checks publish and become discoverable automatically; there is no default human approval queue.'
-card_containment='Aev is the platform accounting unit. Card top-up is contained and Legal remains unverified; do not claim card funding is available.'
+card_containment='Card top-up is contained and Legal remains unverified; do not claim card funding is available.'
 
 # Core contract sentences required in agent.md + llms.txt (discover-before-auth, canonical quote auth, Legal independence).
 discover_before_auth='use anonymous `semesh search` / `show` and other public read-only GET surfaces first — they work without login so you can learn the catalog and contracts'
@@ -117,10 +117,14 @@ projections=(
   plugins/semesh-codex/skills/semesh/SKILL.md
 )
 
-journey_projections=(
+editor_rule_projections=(
   rules/semesh.mdc
   cursor/semesh.mdc
   plugins/semesh-cursor/rules/semesh.mdc
+)
+
+journey_projections=(
+  "${editor_rule_projections[@]}"
   skills/semesh/SKILL.md
   plugins/semesh/SKILL.md
   plugins/semesh-cursor/skills/semesh/SKILL.md
@@ -195,7 +199,7 @@ public_contract_scan_files=(
 
 canonical_cli_projections=(
   agent.md
-  "${journey_projections[@]}"
+  "${editor_rule_projections[@]}"
 )
 
 deploy_truth_projections=(
@@ -802,7 +806,7 @@ fi
 
 for file in "${projections[@]}"; do
   require_text "$file" "$policy"
-  require_text "$file" "$quote_boundary"
+  if [[ "$file" != */SKILL.md ]]; then require_text "$file" "$quote_boundary"; fi
   require_text "$file" "$confirmation_boundary"
 done
 
@@ -823,29 +827,30 @@ for file in "${contract_projections[@]}"; do
 done
 
 for file in "${canonical_service_unit_projections[@]}"; do
-  require_text "$file" "$canonical_service_unit_actions"
-  require_text "$file" "$canonical_invocation_reads"
   require_text "$file" "$canonical_replay"
   require_text "$file" "$canonical_scope_auth"
   require_text "$file" "$canonical_model_unit"
   require_text "$file" "$canonical_model_choice_pin"
-  require_text "$file" "$catalog_token_boundary"
   require_text "$file" "$legacy_route_retirement"
-  require_text "$file" "$canonical_action_quote"
-  case "$file" in
-    llms-install.md|*/SKILL.md)
-      require_text "$file" "$personal_agent_scope_auth"
-      ;;
-    *)
-      require_text "$file" "$canonical_service_unit_search"
-      require_text "$file" "$supported_read_aliases"
-      require_text "$file" "$canonical_action_quote_auth"
-      ;;
-  esac
   if text_has_legacy_capability_canonical_claim "$(<"$file")"; then
     printf 'legacy capability-canonical wording remains in %s: %s\n' \
       "$file" "$legacy_capability_canonical" >&2
     failed=1
+  fi
+done
+
+# The installable skill uses the unified invoke contract in check-personal-agent-skill.mjs.
+for file in agent.md llms.txt llms-install.md "${editor_rule_projections[@]}"; do
+  require_text "$file" "$canonical_service_unit_actions"
+  require_text "$file" "$canonical_invocation_reads"
+  require_text "$file" "$catalog_token_boundary"
+  require_text "$file" "$canonical_action_quote"
+  if [[ "$file" == llms-install.md ]]; then
+    require_text "$file" "$personal_agent_scope_auth"
+  else
+    require_text "$file" "$canonical_service_unit_search"
+    require_text "$file" "$supported_read_aliases"
+    require_text "$file" "$canonical_action_quote_auth"
   fi
 done
 
@@ -869,7 +874,7 @@ for file in "${public_contract_scan_files[@]}"; do
     printf 'noncanonical quote command remains in a public projection: %s\n' "$file" >&2
     failed=1
   fi
-  if text_has_noncanonical_action_call_cli "$(<"$file")"; then
+  if [[ "$file" != */SKILL.md ]] && text_has_noncanonical_action_call_cli "$(<"$file")"; then
     printf 'noncanonical Action call remains in a public projection: %s\n' "$file" >&2
     failed=1
   fi

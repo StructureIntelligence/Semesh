@@ -20,7 +20,7 @@ When asked to install or connect Semesh in a personal agent, use the client’s 
   {"jsonrpc":"2.0","id":"read-1","method":"tools/call","params":{"name":"store_resources_list","arguments":{"collection":"agent-chat","kind":"document","after":"","limit":1}}}
   ```
 
-  A successful read returns `result.isError` as `false`, `result.structuredContent.state` as `succeeded`, and a nonempty `result.structuredContent.invocation_id`. Report that invocation ID. If `result.structuredContent.result.documents` is empty and `result.structuredContent.result.next` is `""` on this first page, report that no documents are visible to this connection in this collection.
+  Check that `result.isError` is `false`, `result.structuredContent.state` is `succeeded`, and the returned page contains `result.structuredContent.result.documents` and `result.structuredContent.result.next`. If the server supplies a nonempty `result.structuredContent.invocation_id`, you may report it. A successful free read is complete without an invocation ID. Keep the returned page and continue without retrying for an ID. An empty first page with `next` equal to `""` means no documents are visible to this connection in this collection.
 - If discovery reports that this connection is unpublished, say so. If discovery is unreachable or the client lacks the connector, identify that condition. Keep account credentials in the client’s authorization flow. Never ask a hosted chat user for a personal API key, a device code or a CLI session, or run a CLI login in the hosted agent.
 
 ## Try the public catalog
@@ -42,11 +42,17 @@ On HTTP 200, check both `success` and `data.success`. Read the matching service 
 2. Start with `semesh search "<task>"` to discover the public catalog. Run `semesh login` (a human approves once in the browser) — or set `SEMESH_API_KEY=YOUR_API_KEY` for headless/CI — only when the selected action needs an account.
 3. The full agent contract lives at `https://semesh.io/agent.md` — fetch it for the complete recipe set, then `semesh recipes` for the shortest path to any task.
 
-**No card flow is needed to discover:** `scope=public` Search and Detail are anonymous and read-only. Use an account for accessible or owned views, quotes and private or paid Actions. If available Aev is insufficient while card top-up is contained, stop and report that the paid Action cannot proceed in this profile.
+`scope=public` Search and Detail are anonymous and read-only. Use an account for accessible or owned views and for Actions that require one. If the selected paid Action reports insufficient funds, report the reason returned for its payer. Offer only funding options published by that deployment.
 
 ## Core rule
 
-Semesh is a searchable Service Unit layer. Do not memorize provider-specific endpoints. **Search → Unit detail → Action quote → Action invoke → Invocation/receipt.** Use the public `semesh.units` `search.list` Action for discovery. Read the [live Semesh agent guide](https://api.semesh.net/agent.md) for current Unit and Group routes, Action inputs, pricing and recovery. Its published contract takes precedence over this integration guide. Send the bounded `meta.catalog_token` as `X-Semesh-Catalog-Token` only on the exact advertised Guide, Group, or Unit GET; never send it to quote, invoke, or another origin. `scope=public` Search/Detail is anonymous; `scope=accessible` and `scope=owned` are authenticated actor-specific states and must not enter a shared cache. The official canonical Service Unit action paths are `POST /v1/service-units/{unit_id}/actions/{action_id}/quote`, `POST /v1/service-units/{unit_id}/actions/{action_id}/invoke`, and `GET /v1/service-units/{unit_id}/actions/{action_id}/invocations/{invocation_id}`. The official canonical Invocation read paths are `GET /v1/invocations/{invocation_id}/receipt` and `GET /v1/invocations/{invocation_id}/events`. A canonical Service Unit Action quote is authenticated and effect-zero: it creates no hold, charge, ledger entry, or provider call. Public Search and public Detail are anonymous. Authenticate for actor-specific scopes, private state, quotes and Actions that require an account. A direct user request authorizes ordinary paid invocation, deploy, and mechanical publish without a duplicate confirmation. Quote/preflight informs cost and availability; it is not a second confirmation. Ask for a separate confirmation only for destructive, high-impact, authorization-expanding, truly irreversible, or explicitly `requires_confirmation` actions. Semesh publishes one public Model Service Unit; DeepSeek is a versioned model choice advertised in `actions[].model_choices`, not a Unit, separate domain, Group, Action, or provider. Search may report `matched_choice=deepseek`, but quote, invoke, result, receipt, and same-key replay must pin the same exact `UnitActionRef` and two-field `model_choice_pin`; that pin is a quote/invoke sibling of `input`, never an input member. A same-key byte-identical replay returns the same Invocation, provider result, receipt, and settlement reference without increasing provider effects, captures, or owner grants. Retired legacy execution identities and resource-specific execution routes return only effect-zero `410 legacy_protocol_retired`; they never proxy, translate, execute, call a provider, or move money. Passing mechanical protocol checks publish and become discoverable automatically; there is no default human approval queue. For source deployment, that target policy applies only after deployment authorization is available; it does not turn today's denial into a queue or a success. Aev is the platform accounting unit. Card top-up is contained and Legal remains unverified; do not claim card funding is available.
+Use the public `semesh.units` `search.list` Action to find a callable Action. Read its published input, effects, price and required authorization in the [live Semesh agent guide](https://api.semesh.net/agent.md) and the Action contract. Send the bounded `meta.catalog_token` as `X-Semesh-Catalog-Token` only on the exact advertised Guide, Group, or Unit GET. `scope=public` Search/Detail is anonymous; `scope=accessible` and `scope=owned` are authenticated actor-specific states and must not enter a shared cache.
+
+The public HTTP execution entry is `POST /v1/service-units/{unit}/actions/{action}/invoke`. A hosted agent uses the tools actually advertised by its authorized MCP connection. For a paid or side-effecting Action, keep a stable idempotency key for this intent and submit the published input. The server selects the active contract and applies its authorization, price and spending limits. A direct user request authorizes ordinary paid invocation, deploy, and mechanical publish without a duplicate confirmation. Ask for a separate confirmation only for destructive, high-impact, authorization-expanding, truly irreversible, or explicitly `requires_confirmation` actions. When the server returns `confirmation_required`, show the requested effects, grant changes, and exact price or maximum charge. Follow the supplied confirmation flow with the same intent, input and key.
+
+For a paid or side-effecting Action, keep the invocation ID and read its terminal record and settlement receipt through the authorized carrier. The HTTP read paths are `GET /v1/invocations/{id}` and `GET /v1/invocations/{id}/receipt`. After a lost response use `GET /v1/invocations/lookup` with the original credential and key before retrying. A pending or unknown invocation stays with its original recovery owner. A same-key byte-identical replay returns the same Invocation, provider result, receipt, and settlement reference without increasing provider effects, captures, or owner grants.
+
+Semesh publishes one public Model Service Unit. DeepSeek is a versioned model choice advertised in `actions[].model_choices`. If search returns `matched_choice=deepseek`, use the advertised two-field `model_choice_pin` alongside `input` and keep that selection when observing or retrying the same intent. Retired legacy execution identities and resource-specific execution routes return only effect-zero `410 legacy_protocol_retired`; they never proxy, translate, execute, call a provider, or move money. Passing mechanical protocol checks publish and become discoverable automatically; there is no default human approval queue. Source deployment additionally requires its own authorization. Card top-up is contained and Legal remains unverified; do not claim card funding is available.
 
 ## Check deployment readiness
 
@@ -54,29 +60,28 @@ Semesh is a searchable Service Unit layer. Do not memorize provider-specific end
 semesh deploy preflight ./my-app --full-stack --json
 ```
 
-Deployment is a Platform Action, not a Service Unit. Read the current agent guide or deploy help, then inspect preflight's `admission.can_start_now`, `code`, `message`, and `fix`. Current production reports `app_deployments.create` as `deployment_authorization_unavailable`; stop without running the deploy mutation. Preflight uploads no source and creates no app, build, hold, publication, or URL.
+The `semesh.apps` system Service Unit owns deployment and its lifecycle. Read the active Action contract and the preflight fields `admission.can_start_now`, `code`, `message`, and `fix`. If `app_deployments.create` reports `deployment_authorization_unavailable`, stop at preflight. Preflight uploads no source and creates no app, build, hold, publication, or URL.
 
 For ids that already exist, observe and recover with `semesh deploy status <app-id> --json`, `semesh deploy logs <build-id> --json`, and `semesh deploy url <app-id> --json`. Existing status or URL readback is not evidence that a new release can start.
 
 When deployment authorization becomes available and preflight allows the operation, the intended owner command is `semesh deploy ./my-app --name my-app --full-stack --wait --json`. Report a live URL only from a successful serving response or URL readback; never construct one.
 
-## Charge end users (end-user-pays)
+## App payer authorization
 
-An already serving app with an available delegated-payer rail can charge the signed-in end user's own Aev balance instead of the developer's by attaching the `X-Semesh-Payer` header. Quote the exact selected Unit Action before spend and read its terminal Invocation receipt. Only a definite terminal failed Action proves release; timeout, pending, or unknown settlement stays with the same `invocation_id` and recovery owner.
+An already serving App may use end-user payment only when its published Action and active delegation authorize that payer. Use the App carrier’s `Semesh-Delegation` as specified by its active contract. For a personal agent, let the native MCP connector use its own OAuth bearer at `https://api.semesh.net/mcp`. Keep each credential on its authorized carrier and use the paid Action’s terminal receipt to report settlement.
 
-## Use any Service Unit Action
+## Call a Service Unit Action from the local CLI
 
 ```bash
 semesh search "<task>" --json
 semesh show <unit-id> --json
-semesh quote <unit-id> --action <action-id> --input '<json>' --json
-semesh call <unit-id> --action <action-id> --from-quote <quote-file> --input '<same-json>' --idempotency-key <stable-key> --wait --json
+semesh call <unit-id> --action <action-id> --input '<json>' --idempotency-key <stable-key> --wait --json
 ```
 
-Add `--confirm` to the invoke only when the confirmation boundary above applies.
+The stable key in this example is for a paid or side-effecting call. Use `--confirm` only for the current server challenge after the user approves. An uncertain outcome can be looked up with `semesh call --lookup --idempotency-key <stable-key>`.
 
-Billing unit: **Aev** (1 USD = 100 Aev accounting conversion). Check available Aev with `semesh credits balance --json`; do not offer card top-up while its release gate is contained.
+The platform billing contract uses USD. USD amounts expressed in atoms are exact integers, with 10,000,000,000 atoms per USD. During rollout, read the field names, currency and scale advertised by the active Action and returned by the deployment. Keep historical balances in their reported units. Compare spend and limits only when their units and scales are known.
 
-## MCP
+## Local MCP plugin
 
-This plugin also registers the `semesh` MCP server (`npx -y semesh mcp`), so the same Service Unit catalog and nested Actions are available through one canonical execution contract. It authenticates with your `semesh login` session or `SEMESH_API_KEY`.
+The local plugin starts its stdio MCP server with `npx -y semesh mcp` and uses the local CLI session or `SEMESH_API_KEY`. In a hosted chat use the personal-agent connector and browser authorization described above.

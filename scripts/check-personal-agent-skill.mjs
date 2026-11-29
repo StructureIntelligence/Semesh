@@ -27,7 +27,21 @@ assert.ok(skill.includes("`tools/list` includes `store_resources_list`"));
 assert.ok(skill.includes("`result.structuredContent.invocation_id`") && skill.includes("`result.structuredContent.result.documents`"));
 assert.ok(skill.includes("`agent-chat` only when its prefix is authorized"));
 assert.ok(skill.includes("`result.structuredContent.result.next`") && skill.includes("visible to this connection"));
+assert.ok(skill.includes("A successful free read is complete without an invocation ID"));
+assert.ok(skill.includes("continue without retrying for an ID"));
+assert.doesNotMatch(skill, /and a nonempty `result\.structuredContent\.invocation_id`|Report that invocation ID/i);
+
+const httpInvoke = "POST /v1/service-units/{unit}/actions/{action}/invoke";
+for (const term of [httpInvoke, "GET /v1/invocations/{id}/receipt", "GET /v1/invocations/lookup",
+  "paid or side-effecting Action", "`confirmation_required`", "same intent, input and key",
+  "`Semesh-Delegation`", "native MCP connector use its own OAuth bearer", "`semesh.apps`",
+  "platform billing contract uses USD", "10,000,000,000 atoms per USD", "historical balances in their reported units",
+  "only on the exact advertised Guide, Group, or Unit GET",
+  "semesh call <unit-id> --action <action-id> --input '<json>' --idempotency-key <stable-key> --wait --json"]) {
+  assert.ok(skill.includes(term), "Missing public skill contract: " + term);
+}
+assert.doesNotMatch(skill, /semesh quote\b|--from-quote|\/actions\/\{[^}]+\}\/(?:quote|invocations)\b|X-Semesh-Payer|\bAev\b|Deployment is a Platform Action/i);
 for (const document of [skill, read("llms-install.md")]) {
   assert.doesNotMatch(document, /GET \/v1\/(?:service-units|services)\/search\b|authenticate before every canonical service unit action quote or invoke|every action quote\/invoke/i);
 }
-console.log("Public search, private read examples and installed skill copies: PASS");
+console.log("Public search, private read, invoke, billing and installed skill copies: PASS");
