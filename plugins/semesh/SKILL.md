@@ -80,7 +80,11 @@ semesh call <unit-id> --action <action-id> --input '<json>' --idempotency-key <s
 
 The stable key in this example is for a paid or side-effecting call. For the CLI caller’s own intent, use `--confirm` only for the current server challenge after the user approves. Delegated payer confirmation belongs to the first-party flow above. An uncertain outcome can be looked up with `semesh call --lookup --idempotency-key <stable-key>`.
 
-The platform billing contract uses USD. USD amounts expressed in atoms are exact integers, with 10,000,000,000 atoms per USD. During rollout, read the field names, currency and scale advertised by the active Action and returned by the deployment. Keep historical balances in their reported units. Compare spend and limits only when their units and scales are known.
+## Platform billing
+
+Semesh denominates prices, quotes, holds, charges, refunds, earnings and settlement in Aev. Amounts use integer atoms with currency `AEV` and exponent `8` (100,000,000 atoms per Aev). A personal agent uses the payer’s platform wallet and the spending allowance granted to its connection. Compare these Aev amounts directly.
+
+USD conversion applies only to top-ups and payouts. These operations use the rate in the active `policy/usd-aev-100.v1`. Its default is 1 USD = 100 Aev.
 
 ## Local MCP plugin
 
