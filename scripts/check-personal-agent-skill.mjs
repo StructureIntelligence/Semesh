@@ -25,6 +25,8 @@ assert.equal(firstRead.jsonrpc, "2.0");
 assert.deepEqual(firstRead.params.arguments, { collection: "agent-chat", kind: "document", after: "", limit: 1 });
 assert.ok(skill.includes("`tools/list` includes `store_resources_list`"));
 assert.ok(skill.includes("`result.structuredContent.invocation_id`") && skill.includes("`result.structuredContent.result.documents`"));
+assert.ok(skill.includes("`agent-chat` only when its prefix is authorized"));
+assert.ok(skill.includes("`result.structuredContent.result.next`") && skill.includes("visible to this connection"));
 for (const document of [skill, read("llms-install.md")]) {
   assert.doesNotMatch(document, /GET \/v1\/(?:service-units|services)\/search\b|authenticate before every canonical service unit action quote or invoke|every action quote\/invoke/i);
 }
