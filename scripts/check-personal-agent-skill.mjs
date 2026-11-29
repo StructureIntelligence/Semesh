@@ -34,6 +34,10 @@ assert.doesNotMatch(skill, /and a nonempty `result\.structuredContent\.invocatio
 const httpInvoke = "POST /v1/service-units/{unit}/actions/{action}/invoke";
 for (const term of [httpInvoke, "GET /v1/invocations/{id}/receipt", "GET /v1/invocations/lookup",
   "paid or side-effecting Action", "`confirmation_required`", "same intent, input and key",
+  "Only the payer may approve in their own first-party Semesh session",
+  "On `escalate` or when no confirmation link is supplied, stop",
+  "Never use an agent bearer or a separate CLI session to confirm",
+  "use an observation tool only if this connection advertises it",
   "`Semesh-Delegation`", "native MCP connector use its own OAuth bearer", "`semesh.apps`",
   "platform billing contract uses USD", "10,000,000,000 atoms per USD", "historical balances in their reported units",
   "only on the exact advertised Guide, Group, or Unit GET",
