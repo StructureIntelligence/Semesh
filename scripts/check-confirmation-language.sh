@@ -32,7 +32,7 @@ card_containment='Aev is the platform accounting unit. Card top-up is contained 
 discover_before_auth='use anonymous `semesh search` / `show` and other public read-only GET surfaces first — they work without login so you can learn the catalog and contracts'
 canonical_action_quote='A canonical Service Unit Action quote is authenticated and effect-zero: it creates no hold, charge, ledger entry, or provider call.'
 canonical_action_quote_auth='Authenticate before every canonical Service Unit Action quote or invoke; Search and public Detail remain anonymous.'
-skill_owned_scope_auth='Authenticate before every canonical Service Unit Action quote or invoke; Search and Detail with `scope=public` remain anonymous, while `scope=accessible` and `scope=owned` require authentication.'
+personal_agent_scope_auth='Public Search and public Detail are anonymous. Authenticate for actor-specific scopes, private state, quotes and Actions that require an account.'
 accessible_worker_search='semesh search "lent coding agent from <lender>" --scope accessible --json'
 accessible_worker_detail='semesh show <worker-unit-id> --scope accessible --json'
 accessible_worker_call='semesh call <worker-unit-id> --action <coding-action-id> --scope accessible'
@@ -636,7 +636,7 @@ run_self_tests() {
   assert_allows 'canonical Action quote is authenticated and effect-zero' \
     'A canonical Service Unit Action quote is authenticated and effect-zero: it creates no hold, charge, ledger entry, or provider call.'
   assert_allows 'canonical Action quote and invoke require auth' \
-    "$skill_owned_scope_auth"
+    "$personal_agent_scope_auth"
   assert_allows 'not an anonymous quote' \
     'This is not an anonymous quote; auth is required.'
   assert_allows 'discover then login once before quote' \
@@ -823,8 +823,6 @@ for file in "${contract_projections[@]}"; do
 done
 
 for file in "${canonical_service_unit_projections[@]}"; do
-  require_text "$file" "$canonical_service_unit_search"
-  require_text "$file" "$supported_read_aliases"
   require_text "$file" "$canonical_service_unit_actions"
   require_text "$file" "$canonical_invocation_reads"
   require_text "$file" "$canonical_replay"
@@ -835,10 +833,12 @@ for file in "${canonical_service_unit_projections[@]}"; do
   require_text "$file" "$legacy_route_retirement"
   require_text "$file" "$canonical_action_quote"
   case "$file" in
-    skills/semesh/SKILL.md|plugins/semesh/SKILL.md|plugins/semesh-cursor/skills/semesh/SKILL.md|plugins/semesh-codex/skills/semesh/SKILL.md)
-      require_text "$file" "$skill_owned_scope_auth"
+    llms-install.md|*/SKILL.md)
+      require_text "$file" "$personal_agent_scope_auth"
       ;;
     *)
+      require_text "$file" "$canonical_service_unit_search"
+      require_text "$file" "$supported_read_aliases"
       require_text "$file" "$canonical_action_quote_auth"
       ;;
   esac
@@ -1205,6 +1205,8 @@ if text_has_false_cleanup_claim "$(<agent.md)"; then
   printf 'agent.md still promises durable or guaranteed provider cleanup that current production does not expose\n' >&2
   failed=1
 fi
+
+node scripts/check-personal-agent-skill.mjs || failed=1
 
 if (( failed )); then
   exit 1
