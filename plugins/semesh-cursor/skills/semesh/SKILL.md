@@ -1,13 +1,22 @@
 ---
 name: semesh
-description: Discover Semesh Service Units and Actions, and prepare or observe app deployments. Production deployment authorization is currently unavailable, so new source deploys fail closed; use availability, preflight, and existing-resource readbacks without claiming a new live URL.
+description: Connect a personal agent to Semesh, discover and call authorized Service Unit Actions, and prepare or observe app deployments. Production deployment authorization is currently unavailable, so new source deploys fail closed; use availability, preflight, and existing-resource readbacks without claiming a new live URL.
 ---
 
 # Semesh — Service Unit Actions and deployment readiness
 
 Semesh is a Service Unit layer with an intended app runtime contract for login, managed data, and usage billing. Production deployment authorization is currently unavailable: `app_deployments.create` is disabled, and source deploy fails closed with `deployment_authorization_unavailable` before upload, build, payment, publication, or creation of a live URL. Existing app records remain observable, but observing one does not authorize a new release.
 
-## Setup (once)
+## Connect a personal agent from this conversation
+
+When asked to install or connect Semesh in a personal agent, use the client’s native connector. The official Agent Skills file is [semesh/SKILL.md](https://raw.githubusercontent.com/StructureIntelligence/Semesh/main/skills/semesh/SKILL.md). Use the client’s skill installer if it supports Agent Skills. A hosted chat can connect through its supported connector independently of skill installation.
+
+- For a client supporting Poppy organization discovery, add **Semesh** at **https://semesh.io** in this conversation. Let the client discover the [organization manifest](https://semesh.io/.well-known/poppy.json), its MCP resource and its authorization server.
+- For a remote MCP client, add the registered Semesh resource `https://api.semesh.net/mcp` using Streamable HTTP. On an HTTP 401 challenge, let the client follow the advertised `resource_metadata`, discover the authorization server and start OAuth for this resource. HTTP 404 means the remote connection is unpublished. The [connection page](https://semesh.io/mcp-server) also shows the published status.
+- When the client offers the Semesh sign-in link, give the user that link. They sign in and approve the requested permissions in their browser. After the callback, resume the original conversation, refresh the connection’s tools and continue the requested task with the granted permissions and spending limit. Only report an account connection once the client confirms authorization. Public catalog search also works anonymously.
+- If discovery reports that this connection is unpublished, say so. If discovery is unreachable or the client lacks the connector, identify that condition. Keep account credentials in the client’s authorization flow. Never ask a hosted chat user for a personal API key, a device code or a CLI session, or run a CLI login in the hosted agent.
+
+## Local CLI setup
 
 1. `npm install -g semesh@latest`.
 2. Start with `semesh search "<task>"` to discover the public catalog. Run `semesh login` (a human approves once in the browser) — or set `SEMESH_API_KEY=YOUR_API_KEY` for headless/CI — only when the selected action needs an account.

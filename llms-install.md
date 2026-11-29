@@ -1,4 +1,8 @@
-# Installing the Semesh MCP server (for Cline and other MCP clients)
+# Connect an agent to Semesh
+
+For a personal agent or hosted chat, start with the [official Semesh skill](https://raw.githubusercontent.com/StructureIntelligence/Semesh/main/skills/semesh/SKILL.md). Follow its personal-agent setup to discover the organization, open the client’s Semesh sign-in link and resume the same conversation. The [official connection page](https://semesh.io/mcp-server) reports current remote MCP availability.
+
+## Install the local stdio server
 
 The Semesh MCP server is a published npm package that runs over **stdio** — no build step, no clone. To install it, add this entry to your MCP settings (for Cline: `cline_mcp_settings.json`):
 
