@@ -1,11 +1,7 @@
 {
   "mcpServers": {
     "semesh": {
-      "command": "npx",
-      "args": ["-y", "semesh", "mcp"],
-      "env": {
-        "SEMESH_API_KEY": "YOUR_API_KEY"
-      }
+      "url": "https://api.semesh.io/mcp"
     }
   }
 }

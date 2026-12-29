@@ -13,7 +13,7 @@ for (const path of [
 
 const examples = [...skill.matchAll(/^```http\n([^\n]+)\n([^\n]+)\n\n([^\n]+)\n```$/gm)];
 const search = examples.find(([, request]) =>
-  request === "POST https://api.semesh.net/v1/service-units/semesh.units/actions/search.list/invoke");
+  request === "POST https://api.semesh.io/v1/service-units/semesh.units/actions/search.list/invoke");
 assert.ok(search, "The skill must contain a complete anonymous public search request");
 assert.equal(search[2], "Content-Type: application/json");
 assert.deepEqual(JSON.parse(search[3]), { input: { q: "llm", scope: "public", limit: 3 } });
@@ -44,8 +44,8 @@ for (const term of [httpInvoke, "GET /v1/invocations/{id}/receipt", "GET /v1/inv
   "payer’s platform wallet and the spending allowance granted to its connection",
   "USD conversion applies only to top-ups and payouts",
   "rate in the active `policy/usd-aev-100.v1`. Its default is 1 USD = 100 Aev",
-  "only on the exact advertised Guide, Group, or Unit GET",
-  "semesh call <unit-id> --action <action-id> --input '<json>' --idempotency-key <stable-key> --wait --json"]) {
+  "lets the native MCP connector", "https://api.semesh.io/mcp",
+  "https://github.com/StructureIntelligence/Semesh/blob/main/agent.md"]) {
   assert.ok(skill.includes(term), "Missing public skill contract: " + term);
 }
 assert.doesNotMatch(skill, /semesh quote\b|--from-quote|\/actions\/\{[^}]+\}\/(?:quote|invocations)\b|X-Semesh-Payer|Deployment is a Platform Action/i);
