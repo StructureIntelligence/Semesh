@@ -5,14 +5,14 @@
     "url": "https://semesh.io"
   },
   "metadata": {
-    "description": "Official Semesh plugins for Claude Code — discover Service Units and invoke nested Actions over MCP, and inspect deployment readiness; new source deployment is currently unavailable.",
+    "description": "Official Semesh plugin for Claude Code.",
     "version": "0.1.0"
   },
   "plugins": [
     {
       "name": "semesh",
       "source": "./plugins/semesh",
-      "description": "Discover and invoke the Semesh catalog, inspect deployment availability, and observe existing deployments. New source deployment is currently unavailable and fails closed."
+      "description": "Deploy apps, publish APIs, and discover and call Semesh Service Unit Actions."
     }
   ]
 }

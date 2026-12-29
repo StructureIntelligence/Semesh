@@ -1,19 +1,12 @@
 # Snippet Vault — an agent-built demo app on Semesh
 
-A tiny full-stack web app—login, a managed database, and one paid Model Unit Action—that demonstrates canonical discovery, delegated-payer admission, replay safety, and receipt-authoritative settlement.
+This sample is retained for local testing of an earlier Service Unit contract. Use the [current paid API quick start](../../README.md#turn-an-api-into-a-paid-service) for live publishing and the [live developer guide](https://api.semesh.io/agent.md) for production integrations.
 
-## Quickstart
-
-```bash
-npm i -g semesh
-git clone <this repo>
-semesh login
-semesh deploy preflight . --full-stack --json
+```sh
+npm test
 ```
 
-Preflight is read-only. Current source deployment closes with `deployment_authorization_unavailable`; the `app_deployments.create` Platform Action is currently unavailable and is not a deploy authority or fallback. When authorization is live and preflight allows it, the intended command is `semesh deploy . --full-stack --wait --json`; only a successful serving response or URL readback proves a live app.
-
-For local development, copy `.env.example` to `.env.local`. Set the exact Unit and nested Action ids only after the live public catalog advertises them. Do not commit real keys.
+The following notes describe what this sample's tests exercise.
 
 ## Paid polish contract
 

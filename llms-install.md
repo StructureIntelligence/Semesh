@@ -1,34 +1,14 @@
 # Connect an agent to Semesh
 
-For a personal agent or hosted chat, start with the [official Semesh skill](https://raw.githubusercontent.com/StructureIntelligence/Semesh/main/skills/semesh/SKILL.md). Follow its personal-agent setup to discover the organization, open the client’s Semesh sign-in link and resume the same conversation. The [official connection page](https://semesh.io/mcp-server) reports current remote MCP availability.
+Use your client’s native MCP connector to add **Semesh** at `https://api.semesh.io/mcp` over Streamable HTTP. In a Poppy client, add the organization `https://semesh.io`. Let the agent client handle discovery, browser sign-in, and consent.
 
-## Install the local stdio server
+| Client | Setup |
+| --- | --- |
+| Claude Code | Use the [quick-start command](README.md#connect-your-own-agent), then authenticate from `/mcp`. |
+| Codex | Add Semesh with `codex mcp add semesh --url https://api.semesh.io/mcp` and follow the client’s OAuth flow. |
+| Cursor | Add the [Semesh MCP entry](cursor/mcp.json) to the client’s MCP configuration and connect it in settings. |
+| Other Streamable HTTP clients | Enter the same server URL and select browser authorization. |
 
-The Semesh MCP server is a published npm package that runs over **stdio** — no build step, no clone. To install it, add this entry to your MCP settings (for Cline: `cline_mcp_settings.json`):
+Once consent completes, resume the original conversation and refresh the tool list. The [official Semesh skill](skills/semesh/SKILL.md) explains how to verify the first private read. Install the skill through your client's skill installer if it supports Agent Skills. It can also load the plugin from this repository.
 
-```json
-{
-  "mcpServers": {
-    "semesh": {
-      "command": "npx",
-      "args": ["-y", "semesh", "mcp"],
-      "env": {
-        "SEMESH_API_KEY": "<your Semesh API key>"
-      }
-    }
-  }
-}
-```
-
-## Auth
-- Get a Semesh API key at https://semesh.io, set it as `SEMESH_API_KEY`.
-- Or, instead of the env var, run `npm i -g semesh && semesh login` once (browser approval); the server reuses the stored session.
-
-## What it does
-`npx -y semesh mcp` exposes the Semesh Service Unit catalog and its nested Actions over MCP: discover with Search, inspect token-pinned Unit detail, request an input-aware quote, invoke the selected Action, then observe its Invocation and receipt. Use the public `semesh.units` `search.list` Action for discovery. Read the [live Semesh agent guide](https://api.semesh.net/agent.md) for current Unit and Group routes, Action inputs, pricing and recovery. Its published contract takes precedence over this integration guide. Send the bounded `meta.catalog_token` as `X-Semesh-Catalog-Token` only on the exact advertised Guide, Group, or Unit GET; never send it to quote, invoke, or another origin. `scope=public` Search/Detail is anonymous; `scope=accessible` and `scope=owned` are authenticated actor-specific states and must not enter a shared cache. The official canonical Service Unit action paths are `POST /v1/service-units/{unit_id}/actions/{action_id}/quote`, `POST /v1/service-units/{unit_id}/actions/{action_id}/invoke`, and `GET /v1/service-units/{unit_id}/actions/{action_id}/invocations/{invocation_id}`. The official canonical Invocation read paths are `GET /v1/invocations/{invocation_id}/receipt` and `GET /v1/invocations/{invocation_id}/events`. A canonical Service Unit Action quote is authenticated and effect-zero: it creates no hold, charge, ledger entry, or provider call. Public Search and public Detail are anonymous. Authenticate for actor-specific scopes, private state, quotes and Actions that require an account. Preserve the exact `UnitActionRef`, Catalog pin and canonical input through quote/invoke, then observe the returned `invocation_id`; do not substitute the `Idempotency-Key`. A same-key byte-identical replay returns the same Invocation, provider result, receipt, and settlement reference without increasing provider effects, captures, or owner grants. Semesh publishes one public Model Service Unit; DeepSeek is a versioned choice advertised in an Action's `model_choices`, not a Unit, separate domain, Group, Action, or provider. Select the exact `{model_id,model_revision}` ref for `deepseek-v3` and repeat it as the `model_choice_pin` sibling of `input` in quote and invoke; never insert it into the closed messages-only input. Search may report `matched_choice=deepseek`, but quote, invoke, result, receipt, and same-key replay must preserve the same exact `UnitActionRef` and `model_choice_pin`. Retired legacy execution identities and resource-specific execution routes return only effect-zero `410 legacy_protocol_retired`; they never proxy, translate, execute, call a provider, or move money. A direct user request authorizes ordinary paid invocation, deploy, and mechanical publish without a duplicate confirmation. Quote/preflight informs cost and availability; it is not a second confirmation. Ask for a separate confirmation only for destructive, high-impact, authorization-expanding, truly irreversible, or explicitly `requires_confirmation` actions. Passing mechanical protocol checks publish and become discoverable automatically; there is no default human approval queue. Aev is the platform accounting unit. Card top-up is contained and Legal remains unverified; do not claim card funding is available.
-
-Production deployment authorization is currently unavailable: `app_deployments.create` is disabled and source deploy fails closed with `deployment_authorization_unavailable` before upload, build, payment, publication, or a live URL. Deployment is a Platform Action, not a Service Unit: read the current agent guide or deploy help, then run `semesh deploy preflight . --full-stack --json`; existing status/logs/URL readback is observation, not authorization for a new release. The automatic mechanical publication policy applies when deployment authorization becomes available, not to today's denial.
-
-## Verify
-- The package is published on npm as `semesh` and listed in the official MCP Registry as `io.semesh/cli`.
-- `npx -y semesh mcp` starts a newline-delimited JSON-RPC 2.0 stdio server; an `initialize` request returns `serverInfo.name = "semesh"`.
+The [live connection guide](https://api.semesh.io/agent.md#server-side-delegated-access-mcp--poppy) covers OAuth metadata, registration, scopes, and revocation for client implementers. Local CLI use has its own [install and sign-in procedure](agent.md#install-and-sign-in).

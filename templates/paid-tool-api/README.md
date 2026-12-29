@@ -1,32 +1,12 @@
 # paid-tool-api
 
-A payer-bound summarization API backed by one nested Action in Semesh’s single public Model Service
-Unit. DeepSeek is a versioned `model_choice_pin` beside canonical input, never an input field, Unit,
-Action, provider, or alternate execution identity.
-
-This starter implements the target contract and requires live canonical readback. If a target route
-currently returns `404`, non-JSON, incomplete identity, or a nonterminal/malformed receipt, it stops.
-It never changes protocols or guesses another ID.
-
-> 1 Aev = 100000000 Aev atoms. Wire atom values are JSON integers; this JavaScript starter accepts
-> only non-negative `Number.isSafeInteger` values and rejects strings or unsafe rounded numbers.
-> Funding and payouts remain Legal/provider-gated.
-
-## Run and check deployment readiness
+This sample is retained for local testing of an earlier Service Unit contract. Use the [current paid API quick start](../../README.md#turn-an-api-into-a-paid-service) for live publishing and the [live developer guide](https://api.semesh.io/agent.md) for production integrations.
 
 ```sh
-cp .env.example .env
 npm test
-npm start
-npm i -g semesh
-semesh login
-semesh deploy preflight . --full-stack --json
 ```
 
-`app_deployments.create` is the currently unavailable Platform Action for source deployment; it is
-never a Service Unit or nested Unit Action. This target-state template shows only its read-only
-preflight. A current `deployment_authorization_unavailable` result is an
-effect-zero denial before upload/build/payment/publication, not a successful deployment or queue.
+The following notes describe what this sample's tests exercise.
 
 ## Two-phase caller API
 

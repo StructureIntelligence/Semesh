@@ -1,7 +1,7 @@
 {
   "name": "semesh",
   "version": "0.1.0",
-  "description": "Search Semesh Service Units, invoke their nested Actions, inspect deployment readiness, and observe existing deployments. Production source deployment is currently unavailable and fails closed before release.",
+  "description": "Deploy apps, publish APIs, and discover and call Semesh Service Unit Actions.",
   "author": {
     "name": "StructureIntelligence Inc.",
     "email": "support@semesh.io"

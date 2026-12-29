@@ -1,26 +1,12 @@
 # auth-payments-minimal
 
-The smallest Semesh paid app: a user signs in, reviews a live quote for one Model Unit Action, invokes that exact quoted request, and verifies settlement from its receipt. The logged-in user pays from their wallet; the app runtime key never reaches the browser.
+This sample is retained for local testing of an earlier Service Unit contract. Use the [current paid API quick start](../../README.md#turn-an-api-into-a-paid-service) for live publishing and the [live developer guide](https://api.semesh.io/agent.md) for production integrations.
 
-> **Aev** is Semesh prepaid credit. Settlement uses non-negative int64 JSON-integer atoms: **1 Aev = 100000000 atoms**. Because JavaScript cannot exactly represent every int64, this template accepts only the safe-integer subset and fails closed instead of rounding. It does not assume a price, a funding path, or that a target contract has reached production.
-
-## Quickstart
-
-```bash
-npm i -g semesh@latest
-git clone <this repo>
-cd templates/auth-payments-minimal
-cp .env.example .env
-semesh login
-semesh search "DeepSeek chat" --json
-semesh show <unit-id-from-search> --json
+```sh
 npm test
-node server.js
 ```
 
-Set `SEMESH_APP_API_KEY`, choose a public goal in `SEMESH_UNIT_QUERY`, select an Action ID actually advertised by its Unit detail, and set an explicit `SEMESH_BUDGET_CEILING_AEV_ATOMS`. Do not put a Unit ID, UnitActionRef, Catalog pin, catalog token, quote reference, provider, or binding in `.env`; the server obtains the current execution identity from live discovery.
-
-Deployment authorization remains subject to the live deployment contract. `app_deployments.create` is an unavailable **Platform Action**, never a Service Unit, and currently returns `deployment_authorization_unavailable` before upload, build, payment, publication, or a live URL. Run `semesh deploy preflight . --full-stack --json`; deploy only when a later live authorization permits it. An authorized deployment injects `SEMESH_APP_API_KEY` server-side.
+The following notes describe what this sample's tests exercise.
 
 ## Exact paid journey
 

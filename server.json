@@ -1,37 +1,17 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.semesh/cli",
-  "description": "Discover Semesh Service Units and nested Actions; inspect deployment readiness.",
+  "description": "Deploy apps, publish APIs, and discover and call Semesh Service Unit Actions.",
   "repository": {
     "url": "https://github.com/StructureIntelligence/semesh",
     "source": "github"
   },
-  "version": "0.1.96",
+  "version": "1.0.0",
   "websiteUrl": "https://semesh.io",
-  "packages": [
+  "remotes": [
     {
-      "registryType": "npm",
-      "registryBaseUrl": "https://registry.npmjs.org",
-      "identifier": "semesh",
-      "version": "0.1.96",
-      "transport": {
-        "type": "stdio"
-      },
-      "runtimeArguments": [
-        {
-          "type": "positional",
-          "value": "mcp",
-          "valueHint": "mcp"
-        }
-      ],
-      "environmentVariables": [
-        {
-          "name": "SEMESH_API_KEY",
-          "description": "Semesh API key. Optional if you have run `semesh login` and a CLI session is stored. Never written to the protocol stream or logs.",
-          "isSecret": true,
-          "isRequired": false
-        }
-      ]
+      "type": "streamable-http",
+      "url": "https://api.semesh.io/mcp"
     }
   ]
 }

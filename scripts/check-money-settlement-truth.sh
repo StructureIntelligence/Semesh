@@ -418,38 +418,30 @@ require_pattern templates/auth-payments-minimal/README.md \
 require_pattern templates/auth-payments-minimal/README.md \
   'README states no price is assumed' 'No price is assumed'
 
-require_pattern agent.md \
+require_text agent.md \
   'unknown outcomes preserve request and Invocation identity' \
-  'same (?:request|idempotency key).{0,300}(?:invocation_id|reconcil)'
+  'Keep the exact request and `Idempotency-Key`. Look up the original key before any supported replay and observe the returned `invocation_id`. A replay uses the original body and key. A new key can create a new effect.'
 require_text agent.md \
-  'transport failure remains unknown and replays only exact body/key' \
-  "A transport failure such as HTTP 502 leaves a paid call's outcome unknown. Preserve the original request and reconcile it; only resend when the server supports replay, using the exact same body and **\`Idempotency-Key\`** for that replayable request. A fresh key creates a fresh request that may create another effect. Recover the server-returned \`invocation_id\`, then use that distinct identity for observation. Send an **\`Idempotency-Key\`** on retriable paid calls:"
-require_pattern agent.md \
-  'terminal Invocation receipt is settlement authority' \
-  'GET /v1/invocations/\{invocation_id\}/receipt[\s\S]{0,500}(?:held|captured|released).{0,100}atoms'
+  'terminal receipt establishes settlement, not transport or provider output' \
+  'The terminal receipt is the authority for held, captured, and released Aev atoms. A transport result, a price preview, and a provider payload cannot establish capture.'
 require_text agent.md \
-  'terminal receipt binds every model/commercial identity' \
-  'It must bind the same `invocation_id` and distinct `Idempotency-Key`, `UnitActionRef`, Catalog pin, `model_choice_pin`, `quote_reference`, `quote_receipt`, all four input/price/policy/effect digests, safe-integer held/captured/released atoms, delivery evidence, and settlement reference.'
+  'current receipt and replay commands name their own identifiers' \
+  'semesh call --receipt "$INVOCATION_ID" --json'
 require_text agent.md \
-  'quote/receipt atom wire values are safe integers' \
-  'Quote and receipt atom fields are unquoted JSON integers. In JavaScript, accept them only when `Number.isSafeInteger(value) && value >= 0`; reject quoted, fractional, negative, or unsafe values.'
-require_text llms.txt \
-  'llms atom wire values are safe integers' \
-  'Quote and receipt atom fields are unquoted JSON integers. In JavaScript, accept them only when `Number.isSafeInteger(value) && value >= 0`; reject quoted, fractional, negative, or unsafe values.'
+  'lost response lookup uses original replay key' \
+  'semesh call --lookup --idempotency-key "$KEY" --json'
+require_text agent.md \
+  'atom values must be nonnegative safe integers in JavaScript' \
+  'Number.isSafeInteger(value) && value >= 0'
 for authoring_command in \
-  'semesh units create --from <openapi.json-or-url> --json' \
-  'semesh units draft get <unit-id> --json' \
-  'semesh configurations create' \
-  'semesh units draft put <unit-id> --if-match <etag> --file unit.json --json' \
-  'semesh units validate <unit-id> --json' \
-  'semesh units test <unit-id> --json' \
-  'semesh units publish <unit-id> --if-match <etag> --json' \
-  'semesh units publication get <publication-id> --json'; do
-  require_text agent.md 'Unit-native authoring contract' "$authoring_command"
+  'semesh services import ' \
+  '--price 1 --visibility public --out service.json' \
+  'semesh services plan service.json --offline' \
+  'semesh services apply service.json'; do
+  require_text README.md 'current Service Unit authoring contract' "$authoring_command"
 done
-require_text agent.md \
-  'nonterminal publish preserves one recovery owner' \
-  'preserve its `publication_id` and read that operation instead of starting a second publish'
+require_text agent.md 'publication uses the returned identifier for readback' \
+  'use its returned publication or Unit ID for readback'
 reject_pattern \
   'generic publish recovery hides quota-specific actions' \
   'publish within the free quota or wait until atomic publish settlement admission is available' \

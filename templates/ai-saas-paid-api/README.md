@@ -1,31 +1,12 @@
 # ai-saas-paid-api
 
-A pay-per-use AI app in which the signed-in caller pays for a model Action from their own Aev
-balance. The browser never receives the app runtime key.
-
-This template follows the target Service Unit contract. Current production may not have every target
-route rolled out: a `404`, malformed response, Catalog drift, or missing receipt stops the flow. There
-is no alternate execution route.
-
-> 1 Aev is 100000000 Aev atoms. Funding remains Legal/provider-gated and this template does not
-> treat card funding as available unless a verified live gate explicitly allows it.
-
-## Local setup and deployment readiness
+This sample is retained for local testing of an earlier Service Unit contract. Use the [current paid API quick start](../../README.md#turn-an-api-into-a-paid-service) for live publishing and the [live developer guide](https://api.semesh.io/agent.md) for production integrations.
 
 ```sh
-cp .env.example .env
 npm test
-npm start
-npm i -g semesh
-semesh login
-semesh deploy preflight . --full-stack --json
 ```
 
-`app_deployments.create` is the currently unavailable Platform Action for source deployment; it is
-never a Service Unit or nested Unit Action. The read-only preflight is the only deployment command
-shown by this target-state starter. Today it may report
-`deployment_authorization_unavailable`; that is a denial before upload, build, payment, publication,
-or a live URL, not a queue or a successful deployment.
+The following notes describe what this sample's tests exercise.
 
 ## Canonical call flow
 
