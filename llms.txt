@@ -7,4 +7,4 @@
 - [Connect an agent](https://github.com/StructureIntelligence/Semesh/blob/main/llms-install.md) — hosted MCP and Poppy setup.
 - [Official Semesh skill](https://raw.githubusercontent.com/StructureIntelligence/Semesh/main/skills/semesh/SKILL.md) — installable agent instructions.
 - [Service catalog](https://semesh.io/services) — published Actions and pricing.
-- [Tooling manifest](https://raw.githubusercontent.com/StructureIntelligence/Semesh/main/semesh.latest.json) — current CLI and SDK releases.
+- [Tooling manifest](https://semesh.io/semesh.latest.json) — CLI and SDK package names and MCP connection information.

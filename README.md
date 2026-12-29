@@ -7,7 +7,7 @@ Semesh hosts apps and lets developers and agents publish and call APIs as **Serv
 Requires npm. In an empty directory, create a page and check deployment admission.
 
 ```sh
-npm install -g semesh@latest
+npm install -g semesh
 printf '%s\n' '<!doctype html><title>Hello</title><h1>Hello, Semesh</h1>' > index.html
 semesh login
 semesh deploy preflight . --json
@@ -42,6 +42,6 @@ Open `/mcp` in Claude Code and approve access in your browser. Then ask your age
 
 ---
 
-[Live developer guide](https://api.semesh.io/agent.md) · [CLI and HTTP quick reference](agent.md) · [Current tooling versions](semesh.latest.json) · [Maintaining this repository](MAINTAINING.md)
+[Live developer guide](https://api.semesh.io/agent.md) · [CLI and HTTP quick reference](agent.md) · [Tooling manifest](https://semesh.io/semesh.latest.json) · [Maintaining this repository](MAINTAINING.md)
 
 This repository contains the open client integrations (Apache-2.0) and example code (MIT). The CLI binary and hosted platform are proprietary. [License](LICENSE) · [Notice](NOTICE)
