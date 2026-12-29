@@ -115,7 +115,6 @@ public_contract_scan_files=(
   plugins/semesh/SKILL.md
   plugins/semesh/commands/deploy.md
   rules/semesh.mdc
-  semesh.latest.json
   server.json
   skills/semesh/SKILL.md
   templates/agent-webapp-demo/.env.example
@@ -767,7 +766,7 @@ for file in "${public_contract_scan_files[@]}"; do
   fi
 done
 
-node scripts/check-public-manifest.mjs || failed=1
+node scripts/check-remote-mcp.mjs || failed=1
 
 for file in "${current_guides[@]}"; do
   while IFS= read -r line; do

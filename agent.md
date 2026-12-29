@@ -5,7 +5,7 @@ The [live developer guide](https://api.semesh.io/agent.md) is the authority for 
 ## Install and sign in
 
 ```sh
-npm install -g semesh@latest
+npm install -g semesh
 semesh agent-md
 semesh search "text analysis" --json
 ```
